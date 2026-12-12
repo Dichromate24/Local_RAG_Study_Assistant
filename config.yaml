@@ -1,0 +1,8 @@
+EMBED_MODEL : "nomic-embed-text"
+CHAT_MODEL : "qwen3.5:0.8b"
+notes_directory : "sample_notes"
+vector_db_name : "immunology"
+db_path: ./chroma_db
+k : 3
+temp : 0
+num_ctx : 8192

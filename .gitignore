@@ -1,0 +1,16 @@
+
+notes/
+chroma_db*/
+data/
+chunks.txt
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.DS_Store
+.vscode/
+.idea/
+ 

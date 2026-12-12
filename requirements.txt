@@ -1,0 +1,10 @@
+# Python 3.12 recommended
+ollama>=0.5        # talks to the local Ollama app (needs think=False support)
+chromadb>=1.0      # vector database stored on disk
+pymupdf>=1.24      # reads PDF text and images
+pytesseract        # OCR for text inside images (also needs the Tesseract program, see README)
+pillow             # image handling for OCR
+numpy              # vector maths for semantic chunking
+rank-bm25          # keyword search for hybrid search
+pyyaml             # reads config.yaml
+rich               # nicer terminal interface

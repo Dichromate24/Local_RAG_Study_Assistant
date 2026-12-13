@@ -180,11 +180,17 @@ def main():
                 "page_end": c["page_end"]} for c in all_chunks]
     )
 
-    with open("data/chunks.txt", "w") as f:       # human-readable copy, for checking
-        for r in records:
-            f.write(f"===== CHUNK {r['id']} ({len(r['text'])} chars) =====\n{r['text']}\n\n")
+    # Human-readable copy of the chunks, for checking: data/<collection name>_chunks.txt
+    output_dir = Path("data")
+    output_dir.mkdir(parents=True, exist_ok=True)            # create data/ if it doesn't exist
+    output_file = output_dir / f"{vector_db_name}_chunks.txt"
 
-    print("completed")
+    with open(output_file, "w", encoding="utf-8") as f:
+        for i, c in enumerate(all_chunks, start=1):
+            f.write(f"===== CHUNK {i} | {c['source']}, pages {c['page_start']}-{c['page_end']} "
+                    f"({len(c['text'])} chars) =====\n{c['text']}\n\n")
+
+    print(f"Chunks written to {output_file}")
     
 if __name__ == "__main__":
     main()

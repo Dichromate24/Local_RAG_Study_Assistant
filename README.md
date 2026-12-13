@@ -60,12 +60,13 @@ QUESTION  (python run_RAG.py)
 ### 1. Install the prerequisites
 
 - **Python 3.12** (e.g. with [Miniforge](https://github.com/conda-forge/miniforge) or `venv`)
-- **Ollama**: download from [ollama.com](https://ollama.com), open it, then pull the models:
-
+- **Ollama**: download from [ollama.com](https://ollama.com), open it, then pull the models.
+  These are the defaults the project was built and tested with:
   ```bash
   ollama pull nomic-embed-text
   ollama pull qwen3.5:0.8b
   ```
+  You can use **any model from the [Ollama library](https://ollama.com/library)** (Pull it, then update `config.yaml`.)
 
 - **Tesseract** (for text inside images):
 

@@ -1,3 +1,5 @@
+import atexit
+import os
 import re
 import time
 import chromadb
@@ -12,6 +14,46 @@ from rich.panel import Panel
 from rich.table import Table
 
 console = Console()
+
+COMMANDS = ["/quotes", "/notes", "/exit"]
+HISTORY_FILE = os.path.expanduser("~/.rag_history")
+
+# readline gives input() arrow-key editing, Up/Down history and Tab completion
+try:
+    import readline
+except ImportError:                      # not available on Windows; plain input still works
+    readline = None
+
+
+def setup_line_editing():
+    if readline is None:
+        return
+    try:
+        readline.read_history_file(HISTORY_FILE)          # questions from previous sessions
+    except (FileNotFoundError, OSError):
+        pass
+    readline.set_history_length(500)
+    atexit.register(readline.write_history_file, HISTORY_FILE)
+
+    def complete(text, state):                             # Tab completes /commands
+        matches = [c for c in COMMANDS if c.startswith(text)]
+        return matches[state] if state < len(matches) else None
+
+    readline.set_completer(complete)
+    readline.set_completer_delims(" \t\n")                 # treat "/quotes" as one word
+    if "libedit" in (readline.__doc__ or ""):              # macOS system Python uses libedit
+        readline.parse_and_bind("bind ^I rl_complete")
+    else:
+        readline.parse_and_bind("tab: complete")
+
+
+def ask_user():
+    console.print()                                        # blank line before the prompt
+    if readline is None:
+        return console.input("[bold cyan]You ›[/bold cyan] ").strip()
+    # Give the prompt to input() itself so readline knows where typing starts.
+    # \001 and \002 mark the colour codes as zero-width, so editing doesn't overwrite the prompt.
+    return input("\001\033[1;36m\002You ›\001\033[0m\002 ").strip()
 
 SYSTEM_PROMPT = """You are a friendly study tutor. Use ONLY the numbered notes.
 Reply in exactly two sections:
@@ -111,7 +153,8 @@ def show_welcome(collection, chunks, chat_model):
         f"[dim]{len(files)} PDFs · {collection.count()} chunks · model: {chat_model}[/dim]\n\n"
         "[cyan]/quotes[/cyan]  show or hide the quotes each answer is based on\n"
         "[cyan]/notes[/cyan]   show the full text of the notes used for the last answer\n"
-        "[cyan]/exit[/cyan]    quit",
+        "[cyan]/exit[/cyan]    quit\n\n"
+        "[dim]← → to edit · ↑ ↓ for previous questions · Tab completes commands[/dim]",
         title="📚 Study assistant", border_style="cyan", padding=(1, 2),
     ))
 
@@ -167,13 +210,14 @@ def main():
         raise SystemExit("The database is empty. Run: python ingest.py")
 
     bm25, chunks = build_keyword_index(collection)       # built once, not on every question
+    setup_line_editing()
     show_welcome(collection, chunks, chat_model)
 
     show_quotes = False
     last_chunks = []
     while True:
         try:
-            question = console.input("\n[bold cyan]You ›[/bold cyan] ").strip()
+            question = ask_user()
         except (KeyboardInterrupt, EOFError):
             break
         if not question:

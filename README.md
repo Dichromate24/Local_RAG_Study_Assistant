@@ -142,7 +142,3 @@ If you change `EMBED_MODEL`, re-run `ingest.py`: vectors from different models c
 ## Acknowledgements
 
 Sample notes are from **[OpenStax Biology 2e](https://openstax.org/details/books/biology-2e)**, Chapter 42 *The Immune System*, by Mary Ann Clark, Jung Choi and Matthew Douglas (OpenStax, Rice University), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Download for free at https://openstax.org/details/books/biology-2e.
-
-## License
-
-MIT
